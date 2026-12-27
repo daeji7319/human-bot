@@ -1232,7 +1232,7 @@ function insertHint(text) {
   const before = ta.value.slice(0, start);
   const after = ta.value.slice(end);
   let ins = String(text);
-  if ((before === '' || /\s$/.test(before)) && /^\s/.test(ins)) ins = ins.replace(/^\s+/, '');
+  if ((before === '' || /[ \t]$/.test(before)) && /^[ \t]/.test(ins)) ins = ins.replace(/^[ \t]+/, '');
   ta.value = before + ins + after;
   const pos = (before + ins).length;
   try { ta.focus(); ta.setSelectionRange(pos, pos); } catch { /* ignore */ }
