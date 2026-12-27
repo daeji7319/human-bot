@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#eef1f6" />
+  <meta name="description" content="인간봇 — 질문하면 60초 안에 사람이 AI인 척 답해 주는 실시간 텍스트 게임" />
+  <title>인간봇 — AI인 척 하는 건 결국 사람입니다</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M20 7V10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="20" cy="5.6" r="1.8" fill="#fff"/>
+            <rect x="8.5" y="10.5" width="23" height="19" rx="7" stroke="#fff" stroke-width="2.4"/>
+            <circle cx="15.4" cy="19.6" r="2" fill="#fff"/>
+            <circle cx="24.6" cy="19.6" r="2" fill="#fff"/>
+            <path d="M15.5 24.6c1.5 1.2 7.5 1.2 9 0" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M12 32.5l-2.4 3.6 5-1.3z" fill="#fff"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>인간봇</h1>
+          <p>AI인 척 하는 건 결국 사람입니다</p>
+        </div>
+      </div>
+      <button type="button" class="me-chip" id="meChip" data-act="open-profile" aria-label="내 프로필 열기">
+        <span class="me-chip-name" id="meChipName">불러오는 중…</span>
+        <span class="badge badge-t0" id="meChipBadge">수습 봇</span>
+      </button>
+    </header>
+
+    <div id="netBanner" class="net-banner hidden" role="status">
+      서버에 연결하지 못했어요. 잠시 후 자동으로 다시 시도할게요.
+    </div>
+
+    <div class="shell">
+      <nav class="sidenav" aria-label="주요 메뉴">
+        <p class="sidenav-label">메뉴</p>
+        <button type="button" class="nav-btn is-active" data-act="tab" data-tab="ask">
+          <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M9.6 9.4a2.4 2.4 0 1 1 3.6 2.1c-.8.5-1.2 1-1.2 1.9"/><path d="M12 16.6h.01"/></svg>
+          <span class="nav-txt"><strong>질문하기</strong><small>인간봇에게 물어보기</small></span>
+        </button>
+        <button type="button" class="nav-btn" data-act="tab" data-tab="work">
+          <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3"/><circle cx="12" cy="2.6" r="1.2" fill="currentColor" stroke="none"/><rect x="4" y="6" width="16" height="13" rx="4.5"/><path d="M9 11.5v1.5"/><path d="M15 11.5v1.5"/><path d="M9.4 15.6c1.5 1 3.7 1 5.2 0"/><path d="M2 19h20"/></svg>
+          <span class="nav-txt"><strong>인간봇 근무</strong><small>출근하고 60초 안에 답하기</small></span>
+        </button>
+        <button type="button" class="nav-btn" data-act="tab" data-tab="rank">
+          <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+          <span class="nav-txt"><strong>랭킹 &amp; 설정</strong><small>순위·닉네임·복구 코드</small></span>
+        </button>
+        <div class="side-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+          <div><strong>텍스트 전용 서비스</strong><span>사진·음성·통화 기능은 없어요. 안전 안내는 ‘랭킹 &amp; 설정’에 있어요.</span></div>
+        </div>
+      </nav>
+
+      <main id="main">
+        <!-- ══════════ 질문하기 ══════════ -->
+        <section id="panel-ask" class="panel" aria-labelledby="askTitle">
+          <div class="ask-head card">
+            <div class="ask-head-copy">
+              <p class="eyebrow">질문 모드</p>
+              <h2 id="askTitle">무엇이든 물어보세요</h2>
+              <p class="sub">잠깐! 여기서 답하는 ‘AI’는 진짜 AI가 아니라 <strong>60초 안에 답을 적는 사람</strong>이에요.</p>
+            </div>
+            <div class="live-pills" aria-live="off">
+              <span class="pill"><i class="dot dot-on" aria-hidden="true"></i>출근 중 인간봇 <b id="askOnline">0</b>명</span>
+              <span class="pill">대기 질문 <b id="askWaiting">0</b>개</span>
+            </div>
+          </div>
+
+          <div id="askHistory" class="chat-list" aria-live="polite"></div>
+
+          <div class="composer card">
+            <div id="crisisBanner" class="crisis hidden" role="note">
+              <div class="crisis-copy">
+                <strong>많이 힘든 마음이 느껴져요. 혼자 견디지 않아도 돼요.</strong>
+                <span>지금 바로 이야기할 수 있는 곳이 있어요. 24시간, 무료.</span>
+              </div>
+              <div class="crisis-tels">
+                <a class="tel" href="tel:109">자살예방 109</a>
+                <a class="tel" href="tel:15770199">정신건강 1577-0199</a>
+                <a class="tel" href="tel:1388">청소년 1388</a>
+              </div>
+            </div>
+            <div class="composer-row">
+              <textarea id="askInput" maxlength="300" rows="1" placeholder="인간봇에게 무엇이든 물어보세요 (최대 300자)" aria-label="질문 입력" enterkeyhint="send"></textarea>
+              <button id="askSend" class="btn btn-solid send-btn" type="button" data-act="send-question" aria-label="질문 보내기">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+              </button>
+            </div>
+            <div class="composer-foot">
+              <span id="askHint" class="hint">최대 300자 · 욕설·개인정보 자동 필터</span>
+              <span id="askCount" class="count">0/300</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ 인간봇 근무 ══════════ -->
+        <section id="panel-work" class="panel hidden" aria-labelledby="workTitle">
+          <div class="card work-top">
+            <div class="work-status-row">
+              <div>
+                <p class="eyebrow">답변 모드</p>
+                <h2 id="workTitle">인간봇 근무</h2>
+              </div>
+              <button type="button" class="btn-work" id="workToggle" data-act="toggle-work">출근하기</button>
+            </div>
+            <div class="status-line">
+              <i class="dot dot-off" id="workStatusDot" aria-hidden="true"></i>
+              <span id="workStatusText">현재 오프라인</span>
+              <span class="muted" id="workElapsed"></span>
+            </div>
+            <div class="stat-grid">
+              <div class="stat"><b id="workOnline">0</b><span>출근 중 인간봇</span></div>
+              <div class="stat"><b id="workWaiting">0</b><span>대기 중 질문</span></div>
+              <div class="stat"><b id="workScore">0</b><span>내 신뢰도</span></div>
+              <div class="stat"><b id="workAnswers">0</b><span>누적 답변</span></div>
+              <div class="stat"><b id="workAvgSpeed">–</b><span>평균 답변 속도</span></div>
+              <div class="stat"><b id="workSync">–</b><span>AI 싱크로율</span></div>
+            </div>
+          </div>
+
+          <div class="card rank-progress" id="workRankBox">
+            <div class="rank-progress-top">
+              <div class="rank-progress-who">
+                <span class="badge badge-t0" id="workRankBadge">수습 봇</span>
+                <strong id="workRankName">…</strong>
+              </div>
+              <span class="muted" id="workRankNext"></span>
+            </div>
+            <div class="progress" aria-hidden="true"><i id="workRankBar" style="width:0%"></i></div>
+            <p class="hint">별점·반응·속도 보너스로 신뢰도가 쌓이고, <b>수습 봇 → 정식 봇 → 수석 봇 → 전설의 인간봇</b> 순으로 올라가요.</p>
+          </div>
+
+          <div id="workActive"></div>
+
+          <div class="card work-queue">
+            <div class="queue-head">
+              <div class="queue-head-title">
+                <h3>대기 중인 질문</h3>
+                <span class="count-badge" id="workQueueCount">0</span>
+              </div>
+              <button type="button" class="switch-wrap" id="autoSwitch" data-act="toggle-auto" role="switch" aria-checked="false">
+                <span class="switch-label">새 질문 자동 수락</span>
+                <span class="switch" aria-hidden="true"><i></i></span>
+              </button>
+            </div>
+            <div id="workQueueList"></div>
+          </div>
+        </section>
+
+        <!-- ══════════ 랭킹 & 설정 ══════════ -->
+        <section id="panel-rank" class="panel hidden" aria-labelledby="rankTitle">
+          <div class="card rank-card">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">실시간</p>
+                <h2 id="rankTitle">인간봇 랭킹</h2>
+              </div>
+              <span class="muted small" id="rankUpdated"></span>
+            </div>
+            <p class="sub">점수(신뢰도) 순 상위 20명 · AI 싱크로율은 받은 별점의 평균이에요.</p>
+            <div id="rankList" class="rank-list"></div>
+            <div id="rankMyNote" class="rank-my-note"></div>
+          </div>
+
+          <div class="card profile-card" id="profileCard">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">내 프로필</p>
+                <h2>닉네임 &amp; 기록</h2>
+              </div>
+            </div>
+            <div class="who">
+              <span class="avatar avatar-me" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2.4"/><circle cx="12" cy="2.6" r="1" fill="currentColor" stroke="none"/><rect x="4.5" y="5.6" width="15" height="12" rx="4.2"/><path d="M9.3 11v1.4"/><path d="M14.7 11v1.4"/><path d="M9.6 14.6c1.4.9 3.4.9 4.8 0"/></svg>
+              </span>
+              <div class="who-text">
+                <strong id="profileNick">…</strong>
+                <span class="badge badge-t0" id="profileRank">수습 봇</span>
+              </div>
+            </div>
+            <div class="stat-grid stat-grid-4">
+              <div class="stat"><b id="profileScore">0</b><span>신뢰도</span></div>
+              <div class="stat"><b id="profileAnswers">0</b><span>누적 답변</span></div>
+              <div class="stat"><b id="profileSpeed">–</b><span>평균 속도</span></div>
+              <div class="stat"><b id="profileSync">–</b><span>AI 싱크로율</span></div>
+            </div>
+            <label class="field-label" for="nickInput">닉네임 (1~12자)</label>
+            <div class="inline-row">
+              <input id="nickInput" class="input" type="text" maxlength="12" placeholder="닉네임 입력" autocomplete="off" spellcheck="false" />
+              <button type="button" class="btn btn-solid" id="nickSave" data-act="save-nick">저장</button>
+            </div>
+            <p id="nickHint" class="hint">질문자와 랭킹에 보이는 이름이에요. 욕설·비하 표현은 쓸 수 없어요.</p>
+          </div>
+
+          <div class="card code-card">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">기기 이동</p>
+                <h2>복구 / 이동 코드</h2>
+              </div>
+            </div>
+            <p class="sub">다른 기기나 브라우저에서 이 코드를 입력하면 같은 닉네임·점수·질문 기록을 불러옵니다. 코드는 나만 알고 있어야 해요.</p>
+            <div class="code-box">
+              <code id="myCode" aria-live="polite">HB-••••-••••</code>
+              <button type="button" class="btn btn-ghost small" id="codeToggle" data-act="toggle-code">보기</button>
+              <button type="button" class="btn btn-ghost small" id="codeCopy" data-act="copy-code">복사</button>
+            </div>
+            <label class="field-label" for="restoreInput">다른 기기의 코드로 불러오기</label>
+            <div class="inline-row">
+              <input id="restoreInput" class="input code-input" type="text" maxlength="20" placeholder="HB-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false" />
+              <button type="button" class="btn btn-solid" id="restoreBtn" data-act="restore-code">불러오기</button>
+            </div>
+            <p id="restoreHint" class="hint">불러오면 이 브라우저는 그 프로필로 연결돼요. 원래 프로필 기록은 서버에 그대로 남아요.</p>
+          </div>
+
+          <div class="card settings-card">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">화면</p>
+                <h2>테마</h2>
+              </div>
+            </div>
+            <div class="seg" role="group" aria-label="화면 테마">
+              <button type="button" class="seg-btn" data-act="set-theme" data-theme="light">라이트</button>
+              <button type="button" class="seg-btn" data-act="set-theme" data-theme="dark">다크</button>
+              <button type="button" class="seg-btn" data-act="set-theme" data-theme="system">시스템</button>
+            </div>
+          </div>
+
+          <div class="card safety-card">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">안전 안내 &amp; 도움말</p>
+                <h2>함께 지켜요</h2>
+              </div>
+            </div>
+            <ul class="safety-list">
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 10h8"/><path d="M8 14h5"/></svg>
+                <div><strong>텍스트 전용</strong><span>사진 업로드, 음성, 통화 기능은 없어요. 질문과 답변은 글자로만 오가요.</span></div>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                <div><strong>자동 필터</strong><span>욕설·비하 표현, 전화번호·이메일 같은 개인정보 패턴은 보내기 전에 자동으로 걸러져요.</span></div>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                <div><strong>신고 &amp; 숨김</strong><span>받은 답변의 <b>신고 / 숨김</b>으로 숨길 수 있어요. 신고가 3건 쌓이면 그 대화는 자동으로 숨김 처리돼요.</span></div>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                <div>
+                  <strong>위기 상황이라면</strong>
+                  <span>많이 힘들 때는 혼자 견디지 않아도 돼요. 24시간 무료 상담이 있어요.</span>
+                  <div class="crisis-tels">
+                    <a class="tel" href="tel:109">자살예방 109</a>
+                    <a class="tel" href="tel:15770199">정신건강 1577-0199</a>
+                    <a class="tel" href="tel:1388">청소년 1388</a>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                <div><strong>서비스 안내</strong><span>인간봇은 실제 AI가 아니에요. 모든 답변은 사람이 직접 작성해요. 서로 존중하는 말로 대화해 주세요.</span></div>
+              </li>
+            </ul>
+          </div>
+
+          <footer class="foot">인간봇 · AI인 척 하는 건 결국 사람입니다 · 텍스트 전용 서비스</footer>
+        </section>
+      </main>
+    </div>
+
+    <nav class="tabbar" aria-label="하단 메뉴">
+      <button type="button" class="tab-btn is-active" data-act="tab" data-tab="ask">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        <span>질문하기</span>
+      </button>
+      <button type="button" class="tab-btn" data-act="tab" data-tab="work">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3"/><circle cx="12" cy="2.6" r="1.2" fill="currentColor" stroke="none"/><rect x="4" y="6" width="16" height="13" rx="4.5"/><path d="M9 11.5v1.5"/><path d="M15 11.5v1.5"/><path d="M9.4 15.6c1.5 1 3.7 1 5.2 0"/><path d="M2 19h20"/></svg>
+        <span>인간봇 근무</span>
+      </button>
+      <button type="button" class="tab-btn" data-act="tab" data-tab="rank">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+        <span>랭킹 · 설정</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="toastRoot" class="toast-root" aria-live="polite"></div>
+  <div id="overlayRoot" class="overlay-root hidden" aria-hidden="true"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
